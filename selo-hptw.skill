@@ -1,0 +1,402 @@
+---
+name: selo-hptw
+description: >-
+  Selo HPTW — research a company a candidate is considering, using OSINT (open-source intelligence)
+  techniques, and produce a one-page visual due-diligence dashboard as a compiled LaTeX PDF. Use this
+  skill whenever someone wants to vet, research, or "do due diligence on" a prospective employer —
+  culture, compensation, work-life balance, burnout risk, average tenure, turnover, layoff risk, and
+  litigation history. Also use it when a posting is anonymized behind a recruiter or "confidential
+  client" and the user wants a guess at the real employer, or wants to know whether a company is
+  hiring for itself or allocating them to a client. Trigger for phrases like "what's it like to work
+  at X", "check this company before I apply", "who is this recruiter actually hiring for", "is this a
+  direct hire or a body shop", "gera um Selo HPTW", or "build me a dashboard on this employer".
+  Produces a scored 0-100 dashboard. Default output language is Portuguese unless the user says so.
+---
+
+# Selo HPTW — Company Due-Diligence Dashboard
+
+Research a prospective employer and compress the findings into a one-page visual dashboard — the
+"Selo HPTW", a candidate-generated counter-seal built from public data. Every qualitative signal
+becomes a 0-100 index where **higher is always better for the candidate**. The output is a compiled
+LaTeX PDF plus its source.
+
+This is decision support for a job seeker, not an investment report. Frame everything from the
+candidate's point of view: "should I take this job, and what should I watch out for?"
+
+## Approach: OSINT
+
+Work like an OSINT (open-source intelligence) analyst. Do not settle for a single search and a
+summary. Actively hunt across public sources, corroborate each finding against a second independent
+source, and reason from indirect evidence when direct data is missing. Every claim must trace to a
+public source you actually retrieved — never invent, and label anything inferred as inference.
+
+Stay strictly within legal, ethical, public-source bounds. Use only openly published information:
+company sites, public review platforms, news, public corporate and court registries, public social
+and professional profiles. Do NOT attempt to access private accounts, paywalled personal data,
+leaked databases, or anything requiring deception or credentials. OSINT here means thorough research
+of what is already public, not intrusion. When profiling an employer, this is fair game; never turn
+these techniques on a private individual.
+
+### OSINT techniques to use
+
+- **Pivot across sources.** Start broad, then pivot on each new fact (a CNPJ, an address, a client
+  logo, a recruiter name) to the next source. One fact unlocks the next query.
+- **Corroborate.** Treat a single self-selected review as an anecdote. Look for the same signal in a
+  second place (Glassdoor + Indeed + news) before scoring it. Note when sources conflict.
+- **Corporate registries.** Look up the legal entity — in Brazil, the CNPJ and CNAE (registered
+  activity) reveal whether a company is a product company or a staffing/outsourcing shop, plus its
+  age, size, and address. Use public registry aggregators.
+- **Court / litigation records.** Public labor-court portals (Jusbrasil or the local equivalent)
+  show the volume and type of employment claims — a proxy for how the company treats staff.
+- **Sector health statistics (public, aggregate only).** Government incapacity-benefit data by CNAE
+  (in Brazil, the Previdência Social's "Estatísticas – CNAE 2.0" and the AEPS/AEAT anuários) places
+  the company's *industry* on a sickness-absence scale. Aggregate and sectoral only — company-level
+  or individual health data is private and off-limits.
+- **Financial signals.** For public companies, earnings and headcount trends drive layoff risk. For
+  private ones, funding rounds and news of cuts are the tells.
+- **Site scraping.** Fetch the company's own site and read what search snippets miss — client
+  ledgers (`Clientes`/`Cases`/`Parceiros`), team pages, careers pages. Client names are often
+  readable in logo image filenames even without alt text.
+- **Verbatim-phrase pivot.** Quote a distinctive sentence from the posting and search it; anonymized
+  postings often reuse text from the real employer's own careers page.
+- **Recruiter footprint.** The named recruiter's public profile and post history often reveal which
+  clients they staff for.
+- **Geographic triangulation.** A named district, office, or address plus the niche narrows the
+  employer set sharply. Cross-reference the address against known company locations.
+
+Apply these techniques throughout — in the direct-vs-intermediary classification, the client
+inference, and the per-dimension research. The rest of this skill tells you *what* to find; OSINT is
+*how* you find it.
+
+## Inputs to gather
+
+1. **Company name** — OR, if the posting is anonymized (recruiter, staffing agency, "confidential
+   client"), the **full job description**, so the skill can infer the likely employer first.
+2. **Role and location** if known — sharpens the compensation and remote-work indices, and are the
+   strongest clues for client inference.
+3. **Screening questions** if the user has them — the filter questions the employer asks applicants
+   (LinkedIn "Perguntas adicionais", an application form, a recruiter's pre-screen). These leak real
+   information; see the analysis section below. Optional but valuable when shared.
+4. **Output language** — default Portuguese.
+
+If the employer is named, first classify whether they are hiring for themselves or for a client
+(see below) — then research accordingly. If the employer is hidden, run the full client-inference
+pass below.
+
+## Direct hire or hiring for a client? (classify first)
+
+Before anything else, decide which of two situations this is, because it changes the whole analysis:
+
+1. **Direct hire** — the named company is the actual employer. You join them. Research *them*.
+2. **Intermediary** — the named company is a consultancy, staffing agency, or body shop that will
+   contract you (often PJ/Cooperado) and allocate you to one of *their* clients. The named company
+   is your legal employer, but your day-to-day is at a client. You need to know both.
+
+Signals that point to **intermediary / hiring-for-a-client**:
+
+- **Business type.** The company's registered activity is staffing or IT outsourcing — for example a
+  Brazilian CNAE like "Locação de mão de obra temporária" (7820-5/00) or "Consultoria em TI." The
+  site describes them as a *consultoria*, *outsourcing*, *body shop*, *fábrica de software*,
+  *alocação*, or *squads sob medida*.
+- **Contract model.** PJ or Cooperado instead of CLT, especially "contratação PJ" with a commercial
+  recruiter. Direct hires at product companies are more often CLT.
+- **A client ledger exists.** The site has a `Clientes`/`Cases`/`Parceiros` page full of other
+  companies' logos — the tell of an agency that sells allocation.
+- **Vague employer, generic project.** "Grande cliente do setor financeiro," "cliente confidencial,"
+  "projeto desafiador" without naming the product. The recruiter is Talent Acquisition / commercial,
+  not an in-house team lead.
+- **The posting sells the agency, not a product.** It lists service areas (Cloud, Dados, IA,
+  Alocação) rather than a specific product the team owns.
+
+Signals that point to **direct hire**:
+
+- The company has its own product, engineering blog, and named team; the role is on *their* system.
+- CLT with the company's own benefits; the recruiter is in-house; the posting describes the product
+  and team you would join, not a client project.
+
+**How to classify:** fetch the company's site and check the business description and any client page;
+check the contract model in the posting; look up the registered activity (CNAE in Brazil) if unclear.
+State the verdict plainly in the deliverable — "Contrata para si" or "Intermediária (aloca em cliente)".
+
+**Then route:**
+
+- **Direct hire** → research the named company. One dashboard. Done.
+- **Intermediary** → you owe the candidate *two* things: (a) a read on the intermediary itself (the
+  real legal employer — payment reliability, PJ contract terms, how they treat allocated people), and
+  (b) the client-inference pass below to figure out where they would actually work. When the client
+  can't be confirmed, the honest deliverable is a dashboard on the intermediary plus ranked client
+  hypotheses (one dashboard each for the top candidates).
+
+## Client inference (when the employer is hidden or is an intermediary)
+
+Some employers hide behind recruiters or staffing agencies. When the posting names an agency or a
+"confidential client" instead of the real employer, make an **educated guess** — clearly labeled as
+a guess, never as fact.
+
+This pass produces a *hypothesis with a confidence level*, not an answer. Its failure mode is
+confident wrongness: naming the wrong company can send the candidate into an interview on false
+assumptions. Design against that.
+
+**Signals to extract from the posting:**
+
+- **Tech stack and niche.** A specific, unusual combination narrows the field fast (for example a
+  rare language plus a regulated domain). Common stacks narrow it very little.
+- **Location and work model.** Onsite in a specific district, a named office, or a city with few
+  employers in that niche is a strong clue. Remote is a weak clue.
+- **Domain and regulatory hints.** References to a sector, certifications, or compliance regimes
+  point at the kind of company, sometimes a short list of them.
+- **Scale and language cues.** Team size, headcount, "we process X per second", tooling maturity,
+  and phrases lifted verbatim from an internal job ladder can match a company's known engineering
+  blog or prior direct postings.
+- **The agency's own client ledger (do this first — highest value).** Most consultancies and
+  staffing agencies publish their clients on the site: look for a `Clientes`, `Cases`, `Cases de
+  Sucesso`, `Parceiros`, `Portfólio`, or `Quem confia` page. Fetch the agency's homepage, find that
+  link, and fetch it. The client logos are usually `<img>` tags — the company name is often readable
+  in the image filename (for example `logo-nuclea.png`, `logo_orbitall.jpg`) even when there is no
+  alt text. Extract every readable client name, then filter that list by the job's own signals
+  (sector, location, stack). The clients that match the posting's domain and city become your ranked
+  candidates. In the real calibration case, this single step turned "can't tell" into three ranked
+  hypotheses.
+- **The recruiter's own footprint.** Search the agency plus the role and location — agencies often
+  post the same role directly for the client elsewhere, or name the client in a case study or
+  LinkedIn post.
+- **Verbatim phrase search.** Quote a distinctive sentence from the posting and search it — the same
+  text often appears on the real employer's own careers page.
+- **Screening questions.** If the user shares the employer's filter questions, mine them for clues
+  (a named city, tool, certification, or regulated process narrows the hidden client). See "Reading
+  the screening questions" below.
+
+**How to search:** start by fetching and scraping the agency's client-ledger page (above). Then run
+several separate searches — the verbatim phrase, the stack-plus-location combination, the
+recruiter-plus-role, and the domain-plus-city. Cross-reference. A candidate that appears on the
+agency's client list AND matches the posting's sector and location is a strong hypothesis; one from
+a single clue is weak.
+
+A client-ledger match proves the company was a client at some point — not that this posting is for
+them. Weight it as a strong lead, not proof: the agency may have many clients in the same sector,
+and the real employer may be a new client not yet on the page. Rank matched clients by how well each
+one fits the posting's sharpest signal (usually location), and keep the confidence labels honest.
+
+**How to report it:**
+
+- Give the **top one to three candidates**, each with a confidence label (high / medium / low) and
+  the specific evidence behind it. Never a single bare name presented as certain.
+- If the signal is weak, say so plainly and stop at the *type* of company (for example "a mid-size
+  regulated-fintech in this city"), not a name. "Can't tell" is a valid, honest output.
+- State what would confirm it: a question for the recruiter, a detail to check on the candidate's
+  careers page, a reverse image or address lookup.
+- Do not fabricate. If no candidate clears low confidence, report none and explain why.
+- If two or three candidates tie or the user asks, produce one dashboard per candidate, each labeled
+  with its confidence at the top and ranked (most likely first). This is the right output when the
+  client ledger yields several plausible matches and no single one is confirmable.
+
+Put this at the top of the dashboard's notes as a short "Provável empregador" line, or deliver it as
+a short written note above the dashboard if the user only asked "who is this". When a candidate
+clears medium confidence or better, run the full dashboard research on that company, and mark the
+whole dashboard as provisional on the inference.
+
+## What to research
+
+Search public sources and pull signal for each index below. Search each dimension separately —
+one combined query returns shallow results. Good sources: Glassdoor and Indeed (reviews, ratings),
+the company's own careers/press pages, news (layoffs, results, funding), Jusbrasil or the local
+labor-court equivalent (litigation volume and claim types), and financial results (revenue trend,
+profitability — these drive layoff risk). For tenure and turnover, look for company-published HR
+data or press coverage; these are often the hardest to find.
+
+The eleven indices to score (0-100, higher = always better for the candidate). Use this exact set
+and these names on every dashboard:
+
+- **Remuneração** — pay vs market for the role. Always pair with the explicit salary band below.
+- **Benefícios** — benefits quality (employee ratings, stated perks).
+- **Trabalho remoto** — remote/hybrid flexibility (lower if strictly onsite).
+- **Turnover** — invert: high score = low churn and long tenure. Combines average-tenure and
+  attrition signals into one. Anchor on any company-published tenure figure, press coverage, and
+  review mentions of churn.
+- **Salubridade** — how healthy the work is for the person. Invert: high score = healthy, low burnout.
+  Blend two signals: (a) review and litigation signals of overwork, crunch, harassment, and mental-
+  health strain; (b) the SECTORAL public health data — INSS/Previdência auxílio-doença by CNAE 2.0,
+  which places the company's *industry* on a sickness-absence scale. Keep (b) clearly framed as
+  sector context, never a claim about the specific employer, and mark it estimated (`*`). See the
+  sector-data note below.
+- **Equilíbrio vida-trabalho** — work-life balance; hours, weekends, on-call.
+- **Qualidade da liderança** — management quality and consistency across teams.
+- **Oportunidades internas** — internal mobility, promotion speed, growth paths.
+- **Burocracia** — invert: high score = low bureaucracy. Process drag, tooling friction, slow
+  internal systems, as reported.
+- **Litigância** — invert: high score = normal-or-low litigation for the company's size. Labor-court
+  volume and claim types (harassment, overtime, occupational illness) from public portals.
+- **Estabilidade** — durability of the bet: company age, market position, financial health, and
+  layoff risk. A company posting record results scores high; one with reported cuts or shrinking
+  headcount scores low.
+
+Score all eleven for the bar section. Pick the 4 most decision-relevant for the donut headline row.
+
+**Sector health data (CNAE) — sources and honest framing.** Company-level sickness-absence data does
+NOT exist publicly in Brazil (it is health data under LGPD, locked behind the company's own digital
+certificate in eSocial / INSS Empresa) — never try to obtain or reconstruct it per company. But the
+*sectoral* aggregate is open government data: the Ministério da Previdência Social publishes
+auxílio-doença concessions by CNAE 2.0 (gov.br/previdencia — "Saúde e Segurança do Trabalhador",
+"Estatísticas – CNAE 2.0"), and the AEPS / AEAT anuários and their INFOLOGO tools let you build
+tables by CNAE, CID, and region. Feed this into **Salubridade** as sector context — present it as
+"o setor de X tem incidência alta/baixa de afastamentos", never as a claim about the specific
+employer.
+
+## Reading the screening questions (when shared)
+
+If the user shares the filter questions the employer asks applicants, mine them — they leak
+information the posting itself hides. What a company chooses to ask is a signal about the real role,
+the real stack, and what the company values or fears. Analyze them on three axes:
+
+- **Confirms or corrects the stack and seniority.** Questions like "quantos anos com .NET 9+?" or
+  "experiência com RabbitMQ, Redis e Linux?" reveal the tools that actually matter day one, sometimes
+  more honestly than the posting's wish-list. A question about years of experience anchors the true
+  seniority bar. If a "senior" posting screens for junior-level years, note the mismatch.
+- **Reveals what the company values — or fears.** The subtext matters. "Tem disponibilidade para
+  ir presencialmente 1x/semana em Barueri?" confirms the work model is non-negotiable and pins the
+  location (also a strong client-inference clue). "Aguenta trabalhar sob pressão / prazos apertados?"
+  or "topa regime de plantão?" is a quiet admission about pace and on-call — read it into
+  **Equilíbrio vida-trabalho** and **Salubridade**. "Aceita PJ sem benefícios?" confirms the contract
+  model. Questions probing tenure ("por que saiu do último emprego tão rápido?") hint the company has
+  been burned by churn — cross-check against the **Turnover** index.
+- **Feeds client inference.** A screening question naming a specific city, tool, certification, or
+  regulated process narrows the hidden employer the same way the posting signals do. Fold these into
+  the client-inference pass.
+
+Use the questions to adjust the affected indices and to sharpen the interview-question list at the
+bottom of the dashboard. Do not over-read a single neutral question; look for a pattern. Keep the
+inference honest — "the screening implies X" is a read, not a fact, and belongs in the notes with
+that framing.
+
+## Reading the offer text between the lines
+
+The posting's own wording is a source, not just a fact sheet. How a company describes the role, and
+what it pointedly omits, signals the culture. Read the subtext — as a pattern, never off one phrase.
+
+What word choices tend to signal (treat as soft signals, corroborate against reviews):
+
+- **Intensity / crunch euphemisms.** "Trabalhamos duro", "ambiente dinâmico e acelerado", "alta
+  performance", "sangue nos olhos", "quem gosta de desafio", "não é para qualquer um", "aguenta
+  pressão" → pace and long hours. Lower **Equilíbrio vida-trabalho** and **Salubridade** a notch and
+  note it.
+- **Family / loyalty framing.** "Somos uma família", "vestir a camisa", "paixão pelo que faz",
+  "propósito acima de tudo" → can mask weak boundaries, unpaid overtime, or below-market pay
+  justified by "mission". Read against **Benefícios** and **Remuneração**.
+- **Wearing-many-hats / chaos tells.** "Perfil mão na massa", "faz um pouco de tudo", "constrói do
+  zero", "ambiente de startup", "gosta de ambiguidade" → thin team, undefined process, likely
+  overload. Touches **Burocracia** (can be low in a good way, or chaotic in a bad way — read the rest)
+  and **Salubridade**.
+- **Rockstar / always-on language.** "Disponibilidade total", "veste o boné", "dono do resultado",
+  "sem contar horas" → on-call and blurred limits. Lower **Equilíbrio vida-trabalho**.
+- **What's conspicuously missing.** No salary range, no contract model, no work-model detail, no
+  benefits, a vague employer — each omission is itself a signal. A senior posting silent on pay and
+  hours, heavy on "desafio", usually means the terms are not the selling point.
+- **Tone and polish.** A generic, copy-paste posting suggests high-volume churny hiring; a specific,
+  well-written one that names the product and team suggests a company investing in the role.
+- **Diversity / wellbeing claims vs. reviews.** If the text sells mental-health or diversity
+  programs, check whether reviews say they are real in practice — a gap between stated values and
+  lived experience is itself a finding (as the Wildlife case showed).
+
+Fold these reads into the affected indices and the notes, always labeled as inference from the
+wording — "o texto sugere X" — not as established fact. The offer's language, the screening
+questions, and the external OSINT should corroborate each other; where they conflict, say so.
+
+## Scoring method
+
+Scores are a deliberate subjective reading, not a measurement. Convert what the sources say into a
+0-100 gut score, calibrated like this: 85-100 clear strength, 65-84 good, 50-64 mixed, 35-49 weak,
+below 35 real problem. Color by score: good (green) >= 65, mid (amber) 50-64, low (red) < 50.
+
+**Estimated indices.** When a dimension has no direct data (common for tenure, turnover, layoff
+risk at private or small companies), estimate it from adjacent signal — sector norms, company size,
+financial health, related review comments — and **flag it clearly**. Append an asterisk `*` to that
+index's note in the dashboard, and the template footer already explains the asterisk. Never present
+an estimate as if it were found data.
+
+## Process
+
+0. **Classify direct-hire vs intermediary first** (see above). Fetch the company's site, check the
+   business description, contract model, and any client page; look up the registered activity if
+   unclear. State the verdict ("Contrata para si" / "Intermediária"). Direct hire → research the
+   named company and stop. Intermediary → do both the intermediary read and step 0b.
+0b. **If the employer is hidden or is an intermediary**, run the client-inference pass. Start by
+   fetching and scraping the agency's client-ledger page (`Clientes`/`Cases`/`Parceiros`), then
+   cross-check against the posting's signals. Report the hypothesis with confidence. If a candidate
+   clears medium confidence, research that company; if several tie, build one dashboard per candidate;
+   if none clears low confidence, tell the user and stop at the company type.
+1. **Research** every dimension via web search, separate queries per dimension. Read the posting's
+   own wording for subtext (see "Reading the offer text between the lines"), and if the user shared
+   screening questions, analyze them too (see "Reading the screening questions"). Let both adjust the
+   affected indices and the client inference, always as corroborated inference, not fact.
+2. **Score** each 0-100, assign a color, write a short note (a few words). Mark estimates with `*`.
+3. **Fill the template.** Copy `assets/dashboard_template.tex`. Replace every `<PLACEHOLDER>`:
+   company, role, location; the four donuts (value, color, label); each gauge (value, color, note);
+   and the three notes blocks (strengths / attention / risks) plus three interview questions.
+4. **Compile with XeLaTeX**, twice. Confirm one page and no overfull boxes. Trim to 8-10 gauges or
+   shorten notes if it overflows.
+5. **Deliver** the PDF and .tex to the outputs directory. Present both.
+
+Compile command:
+
+```bash
+xelatex -interaction=nonstopmode dashboard.tex >/dev/null 2>&1 && \
+xelatex -interaction=nonstopmode dashboard.tex >/dev/null 2>&1
+pdfinfo dashboard.pdf | grep Pages     # confirm 1 page
+grep -ci overfull dashboard.log        # aim for 0; trim if not
+```
+
+The template needs XeLaTeX (fontspec + TeX Gyre fonts) and the tikz/pgfplots packages, all standard.
+
+## Layout (baked into the template)
+
+- One page. TeX Gyre fonts, petrol-blue accent, green/amber/red index colors.
+- **Hiring-type tag (always fill)**: a header line stating "Contrata para si" or "Intermediária ---
+  aloca em cliente". This is the direct-hire vs intermediary verdict from step 0, surfaced at a
+  glance so the candidate knows who their real employer is.
+- **Confidence banner (only for client hypotheses)**: when a dashboard is a guessed client
+  (intermediary case), a banner states "Cliente provável #N --- confiança ALTA/MÉDIA/BAIXA" colored
+  by confidence. One dashboard per candidate when several tie, ranked most likely first. Omit
+  entirely for a direct-hire / named-employer dashboard.
+- **Donut row**: four headline indices as ring charts for at-a-glance reading.
+- **Salary band (always show)**: directly below the donuts, an explicit numeric salary range in a
+  bordered box — not just the 0-100 index. Give a real range in the contract model that fits the
+  role and market (PJ mensal, CLT mensal, or annual), plus a one-line basis. This is mandatory on
+  every dashboard, even when the figure is estimated (mark the basis note accordingly).
+- **Gauge section**: the eleven standard indices as horizontal bars — Remuneração, Benefícios,
+  Trabalho remoto, Turnover, Salubridade, Equilíbrio vida-trabalho, Qualidade da liderança,
+  Oportunidades internas, Burocracia, Litigância, Estabilidade — each with score, color, short note.
+- **Notes**: (a) "Provável empregador" line — only in the hypothesis case; (b) "O que a vaga vaza" —
+  always when a posting was analyzed, summarizing the offer-text subtext and screening-question
+  reads; then (c) Pontos fortes (green), Atenção (amber), Riscos (red), and three interview questions
+  aimed at the weakest indices.
+- **Footer disclaimer** (keep it): states the scores are subjective readings of self-selected public
+  sources, that asterisked indices are estimates, and that offer-text and screening reads are
+  inference not fact. This honesty line is not optional.
+
+The template `assets/dashboard_template.tex` carries all of these blocks with `<PLACEHOLDER>` slots
+and inline comments marking which are always-fill and which are delete-if-not-applicable. It compiles
+with XeLaTeX in both modes (direct hire and client hypothesis).
+
+## Honesty guardrail (important)
+
+Online reviews are self-selected and skew to the extremes — the very happy and the very burned.
+Say so. The footer already carries the disclaimer; keep it. Factual indices (company age, published
+financials, tenure if the company released it) are firmer than review-derived ones (leadership,
+balance) — weight them accordingly and do not present a soft read as hard fact. Every estimated
+index must carry its `*`. The goal is an honest at-a-glance briefing that points the candidate at
+the right interview questions, not a verdict that overstates confidence.
+
+## Assets
+
+- `assets/dashboard_template.tex` — the one-page dashboard, with `\gauge` and `\donut` macros and
+  `<PLACEHOLDER>` slots for every block (hiring tag, optional confidence banner, donuts, salary band,
+  eleven gauges, optional employer/offer-signal notes, disclaimer). Fill it and compile with XeLaTeX.
+  This is the primary way to produce a dashboard.
+- `assets/dashboard_generator.py` — optional helper for building several dashboards from JSON configs
+  in one pass (useful for the multi-candidate client-hypothesis case). It renders the same layout as
+  the template. Each config is a dict with keys: company, role, hiring, subtitle, salary_range,
+  salary_note, donuts (list of [value,color,label]), gauges (list of [label,value,color,note]),
+  strengths, attention, risks, questions; plus optional signals, hypothesis, conf_banner, conf_color,
+  conf_word. Run `python dashboard_generator.py configs.json`, then compile each `dd_<name>.tex` with
+  XeLaTeX. Use the template directly for a single dashboard; use the generator when producing a ranked
+  set.
